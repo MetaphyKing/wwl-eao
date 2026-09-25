@@ -1,0 +1,29 @@
+WWL-EAO v1.0 UNIFIED ARCHITECTURE SPECIFICATION
+==================================================
+
+1. OVERVIEW
+WWL-EAO unifies the Work Work Loop (WWL) canal-lock phased execution model with the Every Agent Orchestrator (EAO) SQLite WAL-journaled multi-agent dispatch kernel.
+
+2. CORE OPERATING PRINCIPLES
+- CANAL-LOCK: Exactly one phase at a time. No jumping ahead.
+- ALL ARTIFACTS ON DISK: When code is required, complete working code and test files are written to disk without placeholders.
+- IN-STRIDE DEFECT RESOLUTION: All errors, syntax faults, and test failures are fixed immediately.
+- FAIL-CLOSED GATES: Drafts must pass anti-lazy regex scanning, content density, syntax preflight, and SQLite journal reconciliation.
+- EXACT GATE SENTENCE: "Phase N of Y. Prompt continue to proceed to the next phase." followed by the fenced BEGIN_WWL ... END_WWL block.
+
+3. SPINES
+- SPINE BIBLE (Phases 01-20): Deep conceptualization, hostile break testing, shoulder angels forks, architecture specifications, prototypes, and alpha/beta/production verification.
+- SPINE BUILD (Phases 21-30): Production engineering, engine and interface wiring, live test suites, defect hunting, and atomic patches.
+
+4. FAIL-CLOSED ENGINE HARNESS
+The harness evaluates:
+- Path security (preventing directory traversal)
+- Content density (>100 bytes)
+- Anti-lazy regex checks (strictly bans TODOs and placeholder blocks)
+- Syntax compilation (py_compile AST check)
+- Journal reconciliation (SQLite WAL task consistency)
+
+5. COMMAND LINE INTERFACE
+- bind: Initializes or continues phase state.
+- gate: Evaluates draft against harness and publishes atomically.
+- close: Finalizes phase and prepares Best Next Prompt.
