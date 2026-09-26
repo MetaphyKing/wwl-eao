@@ -2,7 +2,7 @@
   "version": "1.1.0",
   "idea": "Combine WWL with EAO into a unified phased execution kernel",
   "locks": [],
-  "spine": "BIBLE",
+  "spine": "BUILD",
   "kernel_path": "C:\\dev\\GitHub\\wwl-eao\\docs\\WORK_WORK_LOOP_DRAFT_V1.txt",
   "harness_path": "C:\\dev\\GitHub\\wwl-eao\\engine\\hybrid_gate_harness.py"
 }
