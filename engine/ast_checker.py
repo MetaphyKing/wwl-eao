@@ -4,6 +4,32 @@ import ast
 from typing import List, Tuple
 
 
+def _is_interface_decorator(dec_node: ast.AST) -> bool:
+    """Checks if a decorator denotes an abstract interface or typing overload."""
+    if isinstance(dec_node, ast.Name):
+        return dec_node.id in {"abstractmethod", "overload"}
+    if isinstance(dec_node, ast.Attribute):
+        return dec_node.attr in {"abstractmethod", "overload"}
+    if isinstance(dec_node, ast.Call):
+        return _is_interface_decorator(dec_node.func)
+    return False
+
+
+def _is_not_implemented_raise(stmt: ast.AST) -> bool:
+    """Checks if a statement is a bare or called 'raise NotImplementedError'."""
+    if not isinstance(stmt, ast.Raise):
+        return False
+    exc = stmt.exc
+    if isinstance(exc, ast.Name) and exc.id == "NotImplementedError":
+        return True
+    if isinstance(exc, ast.Call):
+        if isinstance(exc.func, ast.Name) and exc.func.id == "NotImplementedError":
+            return True
+        if isinstance(exc.func, ast.Attribute) and exc.func.attr == "NotImplementedError":
+            return True
+    return False
+
+
 class AntiLazyVisitor(ast.NodeVisitor):
     """AST visitor that detects placeholder functions, pass stubs, and empty bodies."""
 
@@ -11,14 +37,22 @@ class AntiLazyVisitor(ast.NodeVisitor):
         self.lazy_nodes: List[Tuple[str, int, str]] = []
 
     def visit_FunctionDef(self, node: ast.FunctionDef):
-        self._check_function_body(node.name, node.lineno, node.body)
+        self._check_function(node)
         self.generic_visit(node)
 
     def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef):
-        self._check_function_body(node.name, node.lineno, node.body)
+        self._check_function(node)
         self.generic_visit(node)
 
-    def _check_function_body(self, name: str, lineno: int, body: list):
+    def _check_function(self, node: ast.FunctionDef | ast.AsyncFunctionDef):
+        # Exemption: Do not flag abstract methods or typing overloads as lazy stubs
+        if any(_is_interface_decorator(dec) for dec in node.decorator_list):
+            return
+
+        name = node.name
+        lineno = node.lineno
+        body = node.body
+
         # Filter out docstrings (ast.Expr containing a string Constant)
         real_stmts = [
             stmt for stmt in body
@@ -45,6 +79,11 @@ class AntiLazyVisitor(ast.NodeVisitor):
             if isinstance(val, ast.Constant) and val.value is Ellipsis:
                 self.lazy_nodes.append((name, lineno, "Trivial ellipsis (...) stub body"))
                 return
+
+        # Case 4: Function body consists only of 'raise NotImplementedError'
+        if len(real_stmts) == 1 and _is_not_implemented_raise(real_stmts[0]):
+            self.lazy_nodes.append((name, lineno, "Trivial NotImplementedError stub body"))
+            return
 
 
 def check_code_for_lazy_stubs(source_code: str, filename: str = "<unknown>") -> List[str]:

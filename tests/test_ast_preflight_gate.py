@@ -48,6 +48,31 @@ class TestASTPreflightGate(unittest.TestCase):
 
         self.assertIn("syntax", str(ctx.exception).lower())
 
+    def test_preflight_rejects_not_implemented_error(self):
+        code_file = self.root / "not_implemented.py"
+        code_file.write_text("def lazy_func():\n    raise NotImplementedError('Unimplemented feature')\n", encoding="utf-8")
+
+        with self.assertRaises(WWLHarnessError) as ctx:
+            self.harness.run_pass_1_5_preflight(str(code_file))
+
+        self.assertIn("Lazy placeholder detected", str(ctx.exception))
+        self.assertIn("notimplementederror", str(ctx.exception).lower())
+
+    def test_preflight_allows_abstractmethod_stubs(self):
+        code_file = self.root / "abstract_interface.py"
+        code_file.write_text(
+            "import abc\n"
+            "class BaseProtocol(abc.ABC):\n"
+            "    @abc.abstractmethod\n"
+            "    def execute(self):\n"
+            "        pass\n",
+            encoding="utf-8"
+        )
+
+        passed = self.harness.run_pass_1_5_preflight(str(code_file))
+        self.assertTrue(passed)
+
 
 if __name__ == "__main__":
     unittest.main()
+

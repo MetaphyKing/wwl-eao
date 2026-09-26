@@ -50,10 +50,26 @@ def rollback(root: str | Path, target_phase: int, reason: str = "") -> Dict[str,
     history.append(rollback_entry)
     state["history"] = history
 
+    def _atomic_write_json(target: Path, payload: dict):
+        temp_file = target.with_suffix(f".tmp_{os.getpid()}")
+        temp_file.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+        for attempt in range(5):
+            try:
+                os.replace(temp_file, target)
+                return
+            except (PermissionError, OSError):
+                if attempt == 4:
+                    if temp_file.exists():
+                        try:
+                            temp_file.unlink()
+                        except Exception:
+                            pass
+                    raise
+                import time
+                time.sleep(0.05 * (2 ** attempt))
+
     # Atomic write back to wwl_state.json
-    temp_state = state_path.with_suffix(".tmp")
-    temp_state.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
-    os.replace(temp_state, state_path)
+    _atomic_write_json(state_path, state)
 
     # 2. Update run card if present
     if run_card_path.exists():
@@ -61,9 +77,7 @@ def rollback(root: str | Path, target_phase: int, reason: str = "") -> Dict[str,
             card = json.loads(run_card_path.read_text(encoding="utf-8"))
             card["current_phase"] = target_phase
             card["phase"] = target_phase + 1
-            temp_card = run_card_path.with_suffix(".tmp")
-            temp_card.write_text(json.dumps(card, indent=2) + "\n", encoding="utf-8")
-            os.replace(temp_card, run_card_path)
+            _atomic_write_json(run_card_path, card)
         except Exception:
             pass
 

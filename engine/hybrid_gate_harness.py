@@ -322,7 +322,10 @@ class WWLGatingHarness:
             # AST Structural Inspection for lazy placeholder stubs
             # AST Structural Inspection for lazy placeholder stubs via engine.ast_checker
             try:
-                from engine.ast_checker import check_code_for_lazy_stubs
+                try:
+                    from engine.ast_checker import check_code_for_lazy_stubs
+                except (ImportError, ModuleNotFoundError):
+                    from ast_checker import check_code_for_lazy_stubs
                 with open(code_file_path, 'r', encoding='utf-8', errors='ignore') as f:
                     code_content = f.read()
                 ast_defects = check_code_for_lazy_stubs(code_content, filename=code_file_path)
