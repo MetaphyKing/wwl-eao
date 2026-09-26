@@ -6,10 +6,13 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from engine.p13b_prime import Journal, Prime
+from engine.eao_hierarchy import TeamBrainAgent, MiddleManager, Subagent
+from engine.lockglass import LockglassKernel, ARMED_EDGES
 from wwl_phase.bind import bind
 from wwl_phase.gate import run_gate
 from wwl_phase.rollback import rollback
 from wwl_phase.token import close_phase
+
 
 
 class WWLSession:
@@ -141,3 +144,12 @@ class WWLSession:
     def record_terminal(self, task_id: str, payload: bytes = b"") -> None:
         """Records terminal phase resolution in journal."""
         self.journal.terminal(task_id, payload=payload, prime=self.prime)
+
+    def create_team_brain_agent(self, agent_name: str) -> TeamBrainAgent:
+        """Instantiates a TeamBrainAgent bound to the session workspace root."""
+        return TeamBrainAgent(agent_name=agent_name, journal_root=str(self.root))
+
+    def get_lockglass_kernel(self) -> LockglassKernel:
+        """Returns the Predictive Asynchronous Phase Lookahead (PAPR) kernel."""
+        return LockglassKernel(root=self.root)
+
