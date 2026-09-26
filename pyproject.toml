@@ -22,3 +22,8 @@ wwl-gate = "engine.hybrid_gate_harness:main"
 where = ["."]
 include = ["wwl_phase*", "engine*"]
 exclude = ["tests*", "Bible*", "Build*", "docs*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+
