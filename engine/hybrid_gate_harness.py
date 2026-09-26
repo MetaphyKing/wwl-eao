@@ -317,16 +317,16 @@ class WWLGatingHarness:
                 raise WWLHarnessError(reason)
             
             # AST Structural Inspection for lazy placeholder stubs
+            # AST Structural Inspection for lazy placeholder stubs via engine.ast_checker
             try:
+                from engine.ast_checker import check_code_for_lazy_stubs
                 with open(code_file_path, 'r', encoding='utf-8', errors='ignore') as f:
-                    tree = ast.parse(f.read(), filename=code_file_path)
-                for node in ast.walk(tree):
-                    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                        stmts = [s for s in node.body if not (isinstance(s, ast.Expr) and isinstance(getattr(s, 'value', None), ast.Constant) and isinstance(s.value.value, str))]
-                        if len(stmts) == 1 and isinstance(stmts[0], ast.Pass):
-                            reason = f"Lazy placeholder detected: function '{node.name}' has empty/pass stub body."
-                            self.log_diagnostic_error("Pass 1.5: AST Lazy Stub Check", reason)
-                            raise WWLHarnessError(reason)
+                    code_content = f.read()
+                ast_defects = check_code_for_lazy_stubs(code_content, filename=code_file_path)
+                if ast_defects:
+                    reason = f"Lazy placeholder detected: {ast_defects[0]}"
+                    self.log_diagnostic_error("Pass 1.5: AST Lazy Stub Check", reason, {"defects": ast_defects})
+                    raise WWLHarnessError(reason)
             except SyntaxError as e:
                 reason = f"Python syntax compile failure: {str(e)}"
                 self.log_diagnostic_error("Pass 1.5: AST Syntax Check", reason)

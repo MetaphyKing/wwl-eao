@@ -9,6 +9,7 @@ from wwl_phase.bind import bind
 from wwl_phase.gate import run_gate
 from wwl_phase.parse_start import parse_prompt
 from wwl_phase.result import fail
+from wwl_phase.rollback import rollback
 from wwl_phase.token import close_phase, parse_locks
 
 
@@ -71,6 +72,11 @@ def main(argv=None):
     close_cmd.add_argument("--tokens-out", default="UNKNOWN")
     close_cmd.add_argument("--wake", default="")
 
+    rollback_cmd = sub.add_parser("rollback")
+    rollback_cmd.add_argument("--root", required=True)
+    rollback_cmd.add_argument("--target-phase", required=True, type=int)
+    rollback_cmd.add_argument("--reason", default="")
+
     args = parser.parse_args(argv)
     if args.command == "parse":
         result = _prompt_result(args.prompt, args.prompt_file)
@@ -104,6 +110,8 @@ def main(argv=None):
                 dry_run=args.dry_run,
                 code=args.code,
             )
+    elif args.command == "rollback":
+        result = rollback(args.root, args.target_phase, reason=args.reason)
     else:
         result = close_phase(
             args.phase,
