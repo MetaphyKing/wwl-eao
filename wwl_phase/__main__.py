@@ -11,6 +11,7 @@ from wwl_phase.hud import get_hud_summary
 from wwl_phase.parse_start import parse_prompt
 from wwl_phase.result import fail, ok
 from wwl_phase.rollback import rollback
+from wwl_phase.surfaces import export_json_telemetry, export_markdown_report
 from wwl_phase.token import close_phase, parse_locks
 
 
@@ -82,6 +83,7 @@ def main(argv=None):
     status_cmd.add_argument("--root", required=True)
     status_cmd.add_argument("--hud", action="store_true")
     status_cmd.add_argument("--ansi", action="store_true")
+    status_cmd.add_argument("--format", choices=["hud", "json", "markdown", "telemetry"], default=None)
 
     args = parser.parse_args(argv)
     if args.command == "parse":
@@ -119,12 +121,20 @@ def main(argv=None):
     elif args.command == "rollback":
         result = rollback(args.root, args.target_phase, reason=args.reason)
     elif args.command == "status":
-        if args.hud:
+        fmt = args.format or ("hud" if args.hud else "json")
+        if fmt == "hud":
             sys.stdout.write(get_hud_summary(args.root, use_ansi=args.ansi) + "\n")
             return 0
-        state_file = Path(args.root) / "wwl_state.json"
-        state = json.loads(state_file.read_text(encoding="utf-8")) if state_file.exists() else {}
-        result = ok(status="active", state=state)
+        elif fmt == "markdown":
+            sys.stdout.write(export_markdown_report(args.root) + "\n")
+            return 0
+        elif fmt == "telemetry":
+            sys.stdout.write(json.dumps(export_json_telemetry(args.root), indent=2) + "\n")
+            return 0
+        else:
+            state_file = Path(args.root) / "wwl_state.json"
+            state = json.loads(state_file.read_text(encoding="utf-8")) if state_file.exists() else {}
+            result = ok(status="active", state=state)
     else:
         result = close_phase(
             args.phase,
