@@ -2,6 +2,8 @@ import os
 import json
 import re
 import py_compile
+import ast
+import time
 import sys
 import threading
 import random
@@ -158,7 +160,22 @@ class WWLGatingHarness:
             temp_filepath = f"{filepath}.tmp_{threading.get_ident()}_{random.randint(1000, 9999)}"
             with open(temp_filepath, 'w', encoding='utf-8') as f:
                 json.dump(data, f, indent=2)
-            os.replace(temp_filepath, filepath)
+            
+            # Windows file-locking retry backoff
+            attempts = 5
+            for attempt in range(attempts):
+                try:
+                    os.replace(temp_filepath, filepath)
+                    break
+                except (PermissionError, OSError):
+                    if attempt == attempts - 1:
+                        if os.path.exists(temp_filepath):
+                            try:
+                                os.remove(temp_filepath)
+                            except Exception:
+                                pass
+                        raise
+                    time.sleep(0.02 * (2 ** attempt))
 
     def log_diagnostic_error(self, step, reason, metadata=None):
         """Writes details of validation failures to scratch/harness_traceback.json."""
@@ -298,8 +315,24 @@ class WWLGatingHarness:
                 reason = f"Python syntax compile failure: {str(e)}"
                 self.log_diagnostic_error("Pass 1.5: AST Syntax Check", reason)
                 raise WWLHarnessError(reason)
+            
+            # AST Structural Inspection for lazy placeholder stubs
+            try:
+                with open(code_file_path, 'r', encoding='utf-8', errors='ignore') as f:
+                    tree = ast.parse(f.read(), filename=code_file_path)
+                for node in ast.walk(tree):
+                    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                        stmts = [s for s in node.body if not (isinstance(s, ast.Expr) and isinstance(getattr(s, 'value', None), ast.Constant) and isinstance(s.value.value, str))]
+                        if len(stmts) == 1 and isinstance(stmts[0], ast.Pass):
+                            reason = f"Lazy placeholder detected: function '{node.name}' has empty/pass stub body."
+                            self.log_diagnostic_error("Pass 1.5: AST Lazy Stub Check", reason)
+                            raise WWLHarnessError(reason)
+            except SyntaxError as e:
+                reason = f"Python syntax compile failure: {str(e)}"
+                self.log_diagnostic_error("Pass 1.5: AST Syntax Check", reason)
+                raise WWLHarnessError(reason)
         
-        print("[+] Pass 1.5 Gating Successful: Syntax checks passed.")
+        print("[+] Pass 1.5 Gating Successful: Syntax and AST checks passed.")
         return True
 
     def run_pass_2_qualitative(self, scores_dict):
