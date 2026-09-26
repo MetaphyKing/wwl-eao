@@ -53,6 +53,8 @@ CREATE TABLE IF NOT EXISTS journal (
 );
 """
 
+DDL_INDEX = "CREATE INDEX IF NOT EXISTS idx_journal_phase ON journal (phase);"
+
 DDL_BUDGET = """
 CREATE TABLE IF NOT EXISTS budget (
   run_id TEXT PRIMARY KEY,
@@ -85,7 +87,10 @@ class Journal:
         self.journal_mode = self.db.execute("PRAGMA journal_mode=wal").fetchone()[0]
         self.db.execute(f"PRAGMA synchronous={sync}")
         self.db.execute("PRAGMA busy_timeout=30000")
+        self.db.execute("PRAGMA temp_store=MEMORY")
+        self.db.execute("PRAGMA cache_size=-64000")
         self.db.execute(DDL_JOURNAL)
+        self.db.execute(DDL_INDEX)
         self.db.execute(DDL_BUDGET)
         
     def close(self):

@@ -267,32 +267,32 @@ class WWLGatingHarness:
             self.log_diagnostic_error("Pass 1: File Size", reason)
             raise WWLHarnessError(reason)
 
-        # 3. Stream-based line-by-line regex scanning with pre-compiled combined alternation
+        # 3. Read draft content once into memory for regex scanning and compliance checks
+        with open(draft_file_path, 'r', encoding='utf-8', errors='ignore') as f:
+            content = f.read()
+
         if self.combined_regex:
-            with open(draft_file_path, 'r', encoding='utf-8', errors='ignore') as f:
-                for line in f:
-                    if self.combined_regex.search(line):
-                        # Find exactly which sub-pattern triggered it for descriptive traceability logs
-                        for compiled_pattern in self.compiled_regexes:
-                            if compiled_pattern.search(line):
-                                reason = f"Lazy placeholder / unfinished code block pattern '{compiled_pattern.pattern}' detected in draft."
-                                self.log_diagnostic_error("Pass 1: Anti-Lazy Code Check", reason, {"pattern": compiled_pattern.pattern})
-                                raise WWLHarnessError(reason)
-                        # Fallback
-                        reason = "Lazy placeholder / unfinished code block pattern detected in draft."
-                        self.log_diagnostic_error("Pass 1: Anti-Lazy Code Check", reason)
-                        raise WWLHarnessError(reason)
+            for line in content.splitlines():
+                if self.combined_regex.search(line):
+                    # Find exactly which sub-pattern triggered it for descriptive traceability logs
+                    for compiled_pattern in self.compiled_regexes:
+                        if compiled_pattern.search(line):
+                            reason = f"Lazy placeholder / unfinished code block pattern '{compiled_pattern.pattern}' detected in draft."
+                            self.log_diagnostic_error("Pass 1: Anti-Lazy Code Check", reason, {"pattern": compiled_pattern.pattern})
+                            raise WWLHarnessError(reason)
+                    # Fallback
+                    reason = "Lazy placeholder / unfinished code block pattern detected in draft."
+                    self.log_diagnostic_error("Pass 1: Anti-Lazy Code Check", reason)
+                    raise WWLHarnessError(reason)
 
         # 4. Enforce ML-REPORT-TEMPLATE.md structural compliance for L1 Compilers
         # The project explicitly bans conversational filler. We lock this by verifying the token-bloat defense header.
-        with open(draft_file_path, 'r', encoding='utf-8', errors='ignore') as f:
-            content = f.read()
-            if not any(header in content for header in ["# ML-COMPILED-REPORT", "## 0. STATUS & BNS FOR PRIME", "WWL/", "WWL-", "# Work Work Loop"]):
-                # If this is a direct code file it might not have it, but drafts sent to the harness MUST conform
-                if draft_file_path.endswith('.md') or draft_file_path.endswith('.txt'):
-                    reason = "Draft is missing mandatory structured headers (e.g. '# ML-COMPILED-REPORT' or 'WWL-'). Token-bloat defense violation."
-                    self.log_diagnostic_error("Pass 1: Structured Report Compliance", reason)
-                    raise WWLHarnessError(reason)
+        if not any(header in content for header in ["# ML-COMPILED-REPORT", "## 0. STATUS & BNS FOR PRIME", "WWL/", "WWL-", "# Work Work Loop"]):
+            # If this is a direct code file it might not have it, but drafts sent to the harness MUST conform
+            if draft_file_path.endswith('.md') or draft_file_path.endswith('.txt'):
+                reason = "Draft is missing mandatory structured headers (e.g. '# ML-COMPILED-REPORT' or 'WWL-'). Token-bloat defense violation."
+                self.log_diagnostic_error("Pass 1: Structured Report Compliance", reason)
+                raise WWLHarnessError(reason)
 
         print("[+] Pass 1 Gating Successful: Programmatic and structure checks passed.")
         return True
