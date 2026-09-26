@@ -7,8 +7,9 @@ from pathlib import Path
 
 from wwl_phase.bind import bind
 from wwl_phase.gate import run_gate
+from wwl_phase.hud import get_hud_summary
 from wwl_phase.parse_start import parse_prompt
-from wwl_phase.result import fail
+from wwl_phase.result import fail, ok
 from wwl_phase.rollback import rollback
 from wwl_phase.token import close_phase, parse_locks
 
@@ -77,6 +78,11 @@ def main(argv=None):
     rollback_cmd.add_argument("--target-phase", required=True, type=int)
     rollback_cmd.add_argument("--reason", default="")
 
+    status_cmd = sub.add_parser("status")
+    status_cmd.add_argument("--root", required=True)
+    status_cmd.add_argument("--hud", action="store_true")
+    status_cmd.add_argument("--ansi", action="store_true")
+
     args = parser.parse_args(argv)
     if args.command == "parse":
         result = _prompt_result(args.prompt, args.prompt_file)
@@ -112,6 +118,13 @@ def main(argv=None):
             )
     elif args.command == "rollback":
         result = rollback(args.root, args.target_phase, reason=args.reason)
+    elif args.command == "status":
+        if args.hud:
+            sys.stdout.write(get_hud_summary(args.root, use_ansi=args.ansi) + "\n")
+            return 0
+        state_file = Path(args.root) / "wwl_state.json"
+        state = json.loads(state_file.read_text(encoding="utf-8")) if state_file.exists() else {}
+        result = ok(status="active", state=state)
     else:
         result = close_phase(
             args.phase,
