@@ -8,6 +8,9 @@ import sys
 import threading
 import random
 from datetime import datetime, timezone
+_engine_dir = os.path.dirname(os.path.abspath(__file__))
+if _engine_dir not in sys.path:
+    sys.path.insert(0, _engine_dir)
 from eao_kernel_p13b_unified import Journal, evaluate_gate, EAOGateRefusal
 
 def workspace_root():

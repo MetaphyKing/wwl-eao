@@ -117,11 +117,19 @@ class Journal:
                 (task_id, "INTENT", time.time(), self.writer, payload)
             )
             self.db.execute("COMMIT")
+        except BudgetExhausted:
+            raise
         except sqlite3.IntegrityError as e:
-            self.db.execute("ROLLBACK")
+            try:
+                self.db.execute("ROLLBACK")
+            except Exception:
+                pass
             raise TaskIdRejected(f"E_ID_CASE_VARIANT or duplicate: {e}")
         except Exception:
-            self.db.execute("ROLLBACK")
+            try:
+                self.db.execute("ROLLBACK")
+            except Exception:
+                pass
             raise
 
     def terminal(self, task_id, payload=b"", prime=None):
