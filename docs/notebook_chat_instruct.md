@@ -87,7 +87,7 @@ Required per phase/subphase.
 - Rule: Code files on disk + durable Studio artifact required. Missing deliverables = failure.
 
 === BEST_NEXT_PROMPT ===
-Contains: WWL/1.1.0, Phase N+1 of Y name, locked decisions, "Proceed Phase <N+1>" and detailed bulleted instructions for each step that the next phase is required to improve upon.
+Contains: WWL/1.1.0, Phase N+1 of Y name, locked decisions, "Proceed Phase <N+1>", and detailed bulleted instructions for each step that the next phase is required to improve upon.
 If IFCH present: after GATE, self-@mention TOKENIZED_BNP as the message's final block to re-enter. Never block GATE on IFCH.
 
 === TOKENIZED_BNP ===
