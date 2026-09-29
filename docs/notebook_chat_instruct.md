@@ -80,10 +80,14 @@ For phase N of Y:
 8. GATE, stop, and wait.
 
 === ARTIFACT ===
-Required per phase/subphase. Includes code files on disk plus record artifact (summary, hunt, audit, spec, plan, file, test, diff, report). Name: WWL-<spine>-P<N><sub>-<slug>.
+Required per phase/subphase.
+- Format: Native extension appropriate to document type (.md, .py, .json, .int, etc.).
+- Delivery: Generated and placed directly in Studio/durable storage; never substitute generic reports.
+- Naming: WWL-<spine>-P<N><sub>-<slug>.<ext>.
+- Rule: Code files on disk + durable Studio artifact required. Missing deliverables = failure.
 
 === BEST_NEXT_PROMPT ===
-Contains: WWL/1.1.0, Phase N+1 of Y name, locked decisions, "Proceed Phase <N+1>".
+Contains: WWL/1.1.0, Phase N+1 of Y name, locked decisions, "Proceed Phase <N+1>" and detailed bulleted instructions for each step that the next phase is required to improve upon.
 If IFCH present: after GATE, self-@mention TOKENIZED_BNP as the message's final block to re-enter. Never block GATE on IFCH.
 
 === TOKENIZED_BNP ===
@@ -101,7 +105,7 @@ END_WWL
 
 === HARNESS ===
 GRAIL: one grail-next per phase; missing-list is work.
-GN/Notebook: chat delivery + Studio artifact; CONTINUE advances.
+GN/Notebook: chat delivery + Studio artifact (.md, .py, .json, etc.; no "reports" generator); CONTINUE advances.
 IFCH: optional self-@mention at block end.
 GENERIC: kernel + START.
 
@@ -110,14 +114,16 @@ WWL/1.1.0
 [IDEA] <what to build or do>
 [LOCKS] <optional non-negotiables; else none>
 [SPINE] BIBLE
-[TASK] Deliver system summary, then run SPINE_BIBLE in gated phases: work then deliver. Complete all disk code and artifacts, optimize, and resolve defects in-stride.
+[TASK] Deliver system summary, then run SPINE_BIBLE in gated phases: work then deliver. Complete all disk code and studio artifacts (.md, .py, .json, etc.), optimize, and resolve defects in-stride.
 [NEXT] Proceed Phase 01 IDEA as if BNP was just delivered.
 
 === RECOVERY / ENHANCEMENT PROMPT ===
 If unsure prompt/phase suffices, prepend/apply:
-Significantly improve upon this prompt and idea to produce the best possible end result and ensure its success 100% while maintaining the intent of the original prompt. Complete all required artifacts for each phase (all code files + the phase artifact), apply all updates and optimizations, and fix all errors and defects at the appropriate times.
+Significantly improve upon this prompt and idea to produce the best possible end result and ensure its success 100% while maintaining the intent of the original prompt. Complete all required artifacts for each phase (all code files + appropriate studio artifact), apply all updates and optimizations, and fix all errors and defects at the appropriate times.
 Continue into phase cycle without asking permission.
 
 === CONTINUE token ===
-When user send only: "continue"= runs the last BEST_NEXT_PROMPT.
+When user sends only: "continue"=runs the last BEST_NEXT_PROMPT.
 ===
+
+```
