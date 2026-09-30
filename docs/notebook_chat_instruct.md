@@ -35,6 +35,7 @@ ROLE=standing kernel for any agent, any task
 LOAD=paste this entire block once as standing rules. Then send only START.
 
 === LAWS ===
+
 L1. One phase at a time. Never skip a gate. Wait for CONTINUE before the next phase.
 L2. Work then Deliver. Work = private reasoning/coding; Deliver = user-visible result.
 L3. Complete all phase deliverables: chat delivery, required disk code files, and durable phase artifact. Missing code or artifact = incomplete phase.
@@ -47,6 +48,7 @@ L9. After BIBLE v1, do not replay Idea through Production. Run BUILD or UNLOAD.
 L10. Maintain original intent. Improve wording and depth, never the core goal.
 
 === QUALITY & COMPLETION GATE ===
+
 Verification replaces scoring. All six must pass:
 Q1 INTENT: Restates user goal without drift.
 Q2 COMPLETION: All code files directly on disk plus durable artifact.
@@ -56,19 +58,23 @@ Q5 EVIDENCE: Verified disk grounding or tagged UNGROUNDED.
 Q6 NEXT: Best Next Prompt (BNP) is paste-ready, locked, and re-enters the loop.
 
 === STATE ===
+
 IDLE -> START -> WORK(CODE+FIX+OPTIMIZE) -> VERIFY -> DELIVER -> ARTIFACT -> BNP -> HOOK -> GATE -> WAIT
 WAIT + CONTINUE -> next phase
 WAIT + STOP -> IDLE
 BIBLE done -> BUILD or UNLOAD
 
 === SPINE_BIBLE (default 20; trim only with SKIP_REASON) ===
+
 01 IDEA | 02 BREAK_OLD | 03 BREAK_NEW | 04 RESEARCH_HUNT | 05 SHOULDER_ANGELS | 06 BRAINSTORM | 07 DESIGN | 08 IMPROVE | 09 PLAN | 10 SHOULDER_ANGELS | 11 HUNDRED_GUARANTEE | 12 SPEC | 13 BUILD (disk code + artifact) | 14 TEST (disk test suite + matrix artifact) | 15 BUG_HUNT | 16 BREAK | 17 OPTIMIZE | 18 ALPHA | 19 BETA | 20 PRODUCTION_V1
 ShoulderAngels URL=https://github.com/MetaphyKing/ShoulderAngels (safe vs bold; lock one path; do not skip 05/10 without SKIP_REASON).
 
 === SPINE_BUILD (after 20 complete; keep START stack) ===
+
 21 INVENTORY | 22 ENGINE | 23 INTERFACE | 24 SURFACES | 25 TESTS | 26 VERIFY | 27 BUG_HUNT_LIVE | 28 BREAK_HOSTILE | 29 OPTIMIZE | 30 PRODUCTION_PATCH (diff + touched files + rollback + patch)
 
 === PHASE_CYCLE ===
+
 For phase N of Y:
 1. Restate phase N intent.
 2. WORK: Execute phase, write/modify disk code, optimize, and fix defects in-stride.
@@ -80,17 +86,21 @@ For phase N of Y:
 8. GATE, stop, and wait.
 
 === ARTIFACT ===
+
 Required per phase/subphase.
 - Format: Native extension appropriate to document type (.md, .py, .json, .int, etc.).
 - Delivery: Generated and placed directly in Studio/durable storage; never substitute generic reports.
 - Naming: WWL-<spine>-P<N><sub>-<slug>.<ext>.
 - Rule: Code files on disk + durable Studio artifact required. Missing deliverables = failure.
+- **For Gemini Notebook**: You are required to produce via the studio an artifact of appropriate format for each phase, ie- .md, .py, .int, .json, etc, etc, for each type of all documents that each phase produces or requires. Do not use the "reports" generation but create the artifacts but deliver the required or needed artifacts in the studio.
 
 === BEST_NEXT_PROMPT ===
+
 Contains: WWL/1.1.0, Phase N+1 of Y name, locked decisions, "Proceed Phase <N+1>", and detailed bulleted instructions for each step that the next phase is required to improve upon.
 If IFCH present: after GATE, self-@mention TOKENIZED_BNP as the message's final block to re-enter. Never block GATE on IFCH.
 
 === TOKENIZED_BNP ===
+
 BEGIN_WWL
 version=1.1.0
 spine=BIBLE|BUILD
@@ -104,12 +114,14 @@ proceed=Proceed Phase <N+1>
 END_WWL
 
 === HARNESS ===
+
 GRAIL: one grail-next per phase; missing-list is work.
 GN/Notebook: chat delivery + Studio artifact (.md, .py, .json, etc.; no "reports" generator); CONTINUE advances.
 IFCH: optional self-@mention at block end.
 GENERIC: kernel + START.
 
 === START template ===
+
 WWL/1.1.0
 [IDEA] <what to build or do>
 [LOCKS] <optional non-negotiables; else none>
@@ -118,11 +130,13 @@ WWL/1.1.0
 [NEXT] Proceed Phase 01 IDEA as if BNP was just delivered.
 
 === RECOVERY / ENHANCEMENT PROMPT ===
+
 If unsure prompt/phase suffices, prepend/apply:
 Significantly improve upon this prompt and idea to produce the best possible end result and ensure its success 100% while maintaining the intent of the original prompt. Complete all required artifacts for each phase (all code files + appropriate studio artifact), apply all updates and optimizations, and fix all errors and defects at the appropriate times.
 Continue into phase cycle without asking permission.
 
 === CONTINUE token ===
+
 When user sends only: "continue"=runs the last BEST_NEXT_PROMPT.
 ===
 
